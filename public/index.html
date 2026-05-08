@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Why Does Music Sound Good?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a3e;
+    --accent: #e8c547;
+    --accent2: #7c6af5;
+    --accent3: #f56a6a;
+    --accent4: #6af5a0;
+    --text: #e8e8f0;
+    --muted: #7070a0;
+    --bright: #ffffff;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 20%, rgba(124,106,245,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(232,197,71,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container { max-width: 900px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header { padding: 64px 0 32px; text-align: center; }
+  .eyebrow { font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; margin-bottom: 16px; opacity: 0; animation: fadeUp 0.6s ease forwards 0.1s; }
+  header h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 700; line-height: 1.1; color: var(--bright); margin-bottom: 16px; opacity: 0; animation: fadeUp 0.6s ease forwards 0.2s; }
+  header h1 em { font-style: italic; color: var(--accent); }
+  header p { font-size: 1.05rem; color: var(--muted); max-width: 520px; margin: 0 auto; line-height: 1.7; opacity: 0; animation: fadeUp 0.6s ease forwards 0.3s; }
+
+  /* AUDIO UNLOCK BANNER */
+  .audio-banner { display: none; background: rgba(245,160,106,0.08); border: 1px solid rgba(245,160,106,0.3); border-radius: 10px; padding: 10px 16px; margin: 16px 0 0; font-size: 0.82rem; color: #f5a06a; text-align: center; cursor: pointer; transition: all 0.2s; }
+  .audio-banner:hover { background: rgba(245,160,106,0.14); }
+  .audio-banner.show { display: block; animation: fadeUp 0.4s ease; }
+
+  /* ROADMAP */
+  .roadmap { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 20px; margin: 20px 0 8px; opacity: 0; animation: fadeUp 0.6s ease forwards 0.35s; }
+  .roadmap-hdr { display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none; }
+  .roadmap-title { display: flex; align-items: center; gap: 8px; font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent4); }
+  .roadmap-toggle { color: var(--muted); transition: transform 0.2s; font-size: 0.75rem; }
+  .roadmap.open .roadmap-toggle { transform: rotate(180deg); }
+  .roadmap-body { display: none; margin-top: 16px; }
+  .roadmap.open .roadmap-body { display: block; }
+  .roadmap-hint { font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; }
+  .roadmap-track { display: flex; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .roadmap-track::-webkit-scrollbar { display: none; }
+  .roadmap-step { display: flex; flex-direction: column; align-items: center; cursor: pointer; flex: 1; min-width: 80px; position: relative; padding: 4px; }
+  .roadmap-step::after { content: ''; position: absolute; top: 16px; left: 50%; width: 100%; height: 2px; background: var(--border); z-index: 0; }
+  .roadmap-step:last-child::after { display: none; }
+  .roadmap-step.done::after { background: rgba(106,245,160,0.4); }
+  .step-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--card); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; position: relative; z-index: 1; transition: all 0.2s; flex-shrink: 0; }
+  .roadmap-step.done .step-dot { background: rgba(106,245,160,0.12); border-color: var(--accent4); color: var(--accent4); font-size: 0.7rem; }
+  .roadmap-step.current .step-dot { background: rgba(232,197,71,0.12); border-color: var(--accent); box-shadow: 0 0 10px rgba(232,197,71,0.25); }
+  .step-label { font-size: 0.65rem; color: var(--muted); text-align: center; margin-top: 5px; line-height: 1.3; }
+  .roadmap-step.current .step-label { color: var(--accent); }
+  .roadmap-step.done .step-label { color: var(--accent4); }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin: 12px 0 32px; opacity: 0; animation: fadeUp 0.6s ease forwards 0.4s; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn { flex: 1; min-width: max-content; background: none; border: none; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500; padding: 10px 12px; border-radius: 8px; cursor: pointer; transition: all 0.2s; white-space: nowrap; position: relative; }
+  .tab-btn:hover { color: var(--text); background: var(--card); }
+  .tab-btn.active { background: var(--accent); color: #0a0a0f; font-weight: 700; }
+  .tab-dot { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; background: var(--accent4); border-radius: 50%; display: none; }
+  .tab-btn.visited:not(.active) .tab-dot { display: block; }
+
+  /* SECTIONS */
+  .section { display: none; }
+  .section.active { display: block; animation: fadeUp 0.4s ease; }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 20px; transition: border-color 0.2s; }
+  .card:hover { border-color: #3a3a5e; }
+  .card-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.15em; color: var(--accent2); text-transform: uppercase; margin-bottom: 10px; }
+  .card h2 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--bright); margin-bottom: 12px; }
+  .card p { color: var(--muted); line-height: 1.75; font-size: 0.95rem; }
+  .card p + p { margin-top: 10px; }
+  .highlight-box { background: linear-gradient(135deg, rgba(232,197,71,0.06), rgba(124,106,245,0.06)); border: 1px solid rgba(232,197,71,0.2); border-radius: 12px; padding: 16px 20px; margin: 16px 0; font-size: 0.88rem; color: var(--text); line-height: 1.7; }
+
+  /* NEXT STEP */
+  .next-row { display: flex; justify-content: flex-end; margin: 4px 0 8px; }
+  .next-btn { background: linear-gradient(135deg, var(--accent2), #9c8cf7); color: white; border: none; font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.88rem; padding: 11px 20px; border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+  .next-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(124,106,245,0.35); }
+
+  /* PIANO */
+  .piano-wrap { margin: 20px 0; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch; }
+  .piano { display: flex; position: relative; height: 120px; width: fit-content; gap: 2px; user-select: none; }
+  .kb-hint { font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 10px; font-family: 'Space Mono', monospace; }
+  .kb-hint kbd { background: var(--surface); border: 1px solid var(--border); border-radius: 3px; padding: 1px 5px; font-size: 0.68rem; }
+  .key { position: relative; cursor: pointer; border-radius: 0 0 6px 6px; transition: background 0.1s, transform 0.08s; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 9px; font-family: 'Space Mono', monospace; touch-action: manipulation; }
+  .key.white { background: #f0f0e8; width: 42px; height: 120px; border: 1px solid #ccc; color: #444; z-index: 1; }
+  .key.black { background: #1a1a2e; width: 28px; height: 76px; margin: 0 -14px; z-index: 2; color: transparent; border: none; }
+  .key.white:active, .key.white.pressed { background: var(--accent); color: #0a0a0f; transform: scaleY(0.97); transform-origin: top; }
+  .key.black:active, .key.black.pressed { background: var(--accent2); transform: scaleY(0.95); transform-origin: top; }
+
+  /* INTERVALS */
+  .interval-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 12px; margin-top: 16px; }
+  .interval-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; cursor: pointer; transition: all 0.2s; }
+  .interval-item:hover, .interval-item:focus { border-color: var(--accent2); background: var(--card); outline: none; }
+  .interval-item .semitones { font-family: 'Space Mono', monospace; font-size: 1.4rem; font-weight: 700; display: block; margin-bottom: 4px; }
+  .interval-item .name { font-size: 0.85rem; font-weight: 500; color: var(--text); display: block; margin-bottom: 2px; }
+  .interval-item .feel { font-size: 0.78rem; color: var(--muted); font-style: italic; }
+
+  /* CHORDS */
+  .chord-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 16px; }
+  .chord-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; cursor: pointer; transition: all 0.2s; position: relative; overflow: hidden; }
+  .chord-card::before { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s; border-radius: 12px; }
+  .chord-card.major::before { background: linear-gradient(135deg, rgba(232,197,71,0.07), transparent); }
+  .chord-card.minor::before { background: linear-gradient(135deg, rgba(124,106,245,0.07), transparent); }
+  .chord-card.diminished::before { background: linear-gradient(135deg, rgba(245,106,106,0.07), transparent); }
+  .chord-card.dominant::before { background: linear-gradient(135deg, rgba(106,210,245,0.07), transparent); }
+  .chord-card:hover::before { opacity: 1; }
+  .chord-card:hover { border-color: #3a3a5e; transform: translateY(-2px); }
+  .chord-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--bright); margin-bottom: 4px; }
+  .chord-formula { font-family: 'Space Mono', monospace; font-size: 0.8rem; color: var(--accent); margin-bottom: 8px; }
+  .chord-vibe { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+  .chord-examples { font-size: 0.78rem; color: var(--accent2); margin-top: 8px; font-style: italic; }
+
+  /* CHORD EXPLORER */
+  .explorer-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 20px; }
+  .explorer-card h2 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--bright); margin-bottom: 6px; }
+  .explorer-card .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 18px; }
+  .input-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .text-input { flex: 1; min-width: 180px; background: var(--surface); border: 1.5px solid var(--border); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; padding: 12px 16px; border-radius: 10px; outline: none; transition: border-color 0.2s; }
+  .text-input::placeholder { color: var(--muted); }
+  .text-input:focus { border-color: var(--accent2); }
+  .btn-purple { background: var(--accent2); color: white; border: none; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.9rem; padding: 12px 20px; border-radius: 10px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .btn-purple:hover { background: #9c8cf7; transform: translateY(-1px); }
+  .btn-purple:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .ai-result { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-top: 16px; animation: fadeUp 0.3s ease; }
+  .ai-result.show { display: block; }
+  .ai-result h4 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--accent); margin-bottom: 10px; }
+  .ai-result p { color: var(--muted); font-size: 0.9rem; line-height: 1.7; }
+  .fallback-note { background: rgba(232,197,71,0.06); border: 1px solid rgba(232,197,71,0.2); border-radius: 8px; padding: 10px 14px; font-size: 0.8rem; color: var(--muted); margin-bottom: 12px; }
+
+  /* SEARCH */
+  .search-area { margin-bottom: 24px; }
+  .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .search-input { flex: 1; min-width: 200px; background: var(--surface); border: 1.5px solid var(--border); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 1rem; padding: 14px 18px; border-radius: 10px; outline: none; transition: border-color 0.2s; }
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus { border-color: var(--accent); }
+  .search-btn { background: var(--accent); color: #0a0a0f; border: none; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.9rem; padding: 14px 24px; border-radius: 10px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .search-btn:hover { background: #f5d650; transform: translateY(-1px); }
+  .search-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* SONG RESULT */
+  .song-result { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; display: none; }
+  .song-result.visible { display: block; animation: fadeUp 0.4s ease; }
+  .song-title-row { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+  .song-icon { width: 52px; height: 52px; background: linear-gradient(135deg, var(--accent2), var(--accent3)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .song-info h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--bright); margin-bottom: 4px; }
+  .song-info .artist { font-size: 0.85rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+  .ai-badge { display: inline-flex; align-items: center; gap: 5px; background: rgba(106,245,160,0.08); border: 1px solid rgba(106,245,160,0.25); color: var(--accent4); font-size: 0.7rem; font-family: 'Space Mono', monospace; letter-spacing: 0.08em; padding: 3px 10px; border-radius: 20px; text-transform: uppercase; margin-bottom: 16px; width: fit-content; }
+  .analysis-loading { text-align: center; padding: 32px; color: var(--muted); font-family: 'Space Mono', monospace; font-size: 0.85rem; }
+  .loading-dots::after { content: '...'; animation: dots 1.2s steps(4, end) infinite; }
+  .analysis-body { line-height: 1.8; color: var(--text); font-size: 0.95rem; }
+  .analysis-body h4 { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--accent); margin: 20px 0 8px; }
+  .analysis-body p { color: var(--muted); margin-bottom: 8px; }
+  .theory-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .tag { background: var(--surface); border: 1px solid var(--border); color: var(--text); font-size: 0.78rem; padding: 4px 12px; border-radius: 20px; font-family: 'Space Mono', monospace; }
+  .tag.accent { background: rgba(232,197,71,0.12); border-color: rgba(232,197,71,0.3); color: var(--accent); }
+  .tag.purple { background: rgba(124,106,245,0.12); border-color: rgba(124,106,245,0.3); color: #a89cf7; }
+  .tag.green { background: rgba(106,245,160,0.1); border-color: rgba(106,245,160,0.25); color: var(--accent4); }
+
+  /* RECENT SEARCHES */
+  .recent-box { margin-bottom: 14px; }
+  .recent-lbl { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+  .recent-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--surface); border: 1px solid var(--border); color: var(--muted); font-size: 0.78rem; padding: 4px 11px; border-radius: 20px; cursor: pointer; transition: all 0.15s; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* SCALE */
+  .scale-visual { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 14px 0; }
+  .scale-note { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Space Mono', monospace; font-size: 0.72rem; font-weight: 700; transition: all 0.2s; }
+  .scale-note.root { background: var(--accent); color: #0a0a0f; }
+  .scale-note.active { background: var(--card); border: 1.5px solid var(--accent2); color: var(--text); }
+  .scale-step { font-size: 0.7rem; color: var(--muted); font-family: 'Space Mono', monospace; }
+
+  /* MODES */
+  .concept-accordion { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+  .concept-header { background: var(--card); padding: 18px 22px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s; user-select: none; }
+  .concept-header:hover { background: #1e1e2e; }
+  .concept-header h3 { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--bright); }
+  .concept-header .arrow { color: var(--muted); font-size: 0.9rem; transition: transform 0.2s; }
+  .concept-accordion.open .arrow { transform: rotate(180deg); color: var(--accent); }
+  .concept-body { display: none; padding: 20px 22px; background: var(--surface); border-top: 1px solid var(--border); font-size: 0.9rem; color: var(--muted); line-height: 1.8; }
+  .concept-body strong { color: var(--text); }
+  .concept-accordion.open .concept-body { display: block; animation: fadeUp 0.3s ease; }
+
+  /* COF */
+  .cof-container { display: flex; flex-direction: column; align-items: center; margin: 20px 0; }
+  #cof-canvas { max-width: 320px; width: 100%; cursor: pointer; touch-action: manipulation; }
+  .cof-info { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-top: 14px; text-align: center; font-size: 0.85rem; color: var(--muted); min-height: 60px; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 320px; line-height: 1.5; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--card); border: 1px solid var(--border); color: var(--text); font-size: 0.82rem; padding: 10px 18px; border-radius: 10px; z-index: 1000; transition: transform 0.3s ease; font-family: 'Space Mono', monospace; pointer-events: none; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+<<<<<<< HEAD
+=======
+  /* API KEY CARD */
+  .apikey-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 24px; margin-bottom: 20px; transition: border-color 0.2s; }
+  .apikey-card.connected { border-color: rgba(106,245,160,0.4); background: rgba(106,245,160,0.04); }
+  .apikey-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .apikey-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+  .apikey-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--bright); margin-bottom: 3px; }
+  .apikey-sub { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .apikey-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .apikey-row .text-input { font-family: 'Space Mono', monospace; font-size: 0.82rem; letter-spacing: 0.03em; }
+  #apikey-status { font-size: 0.8rem; margin-top: 10px; min-height: 18px; }
+  .status-ok { color: var(--accent4); }
+  .status-err { color: var(--accent3); }
+  .key-set-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .key-set-info { font-size: 0.82rem; color: var(--accent4); font-family: 'Space Mono', monospace; }
+  .btn-ghost { background: none; border: 1px solid var(--border); color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 0.8rem; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+  .btn-ghost:hover { border-color: var(--accent3); color: var(--accent3); }
+
+>>>>>>> d1d89df82188ecb5637534720e8ae7398ebfdc34
+  /* FOOTER */
+  footer { text-align: center; padding: 48px 0 32px; color: var(--muted); font-size: 0.8rem; font-family: 'Space Mono', monospace; letter-spacing: 0.05em; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes dots { 0%, 20% { content: '.'; } 40% { content: '..'; } 60%, 100% { content: '...'; } }
+
+  /* A11Y */
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
+
+  /* MOBILE */
+  @media (max-width: 600px) {
+    header { padding: 40px 0 20px; }
+    .chord-grid { grid-template-columns: 1fr; }
+    .interval-grid { grid-template-columns: repeat(2, 1fr); }
+    .key.white { width: 36px; }
+    .key.black { width: 24px; margin: 0 -12px; }
+    .search-row { flex-direction: column; }
+    .search-row > * { width: 100%; }
+    .input-row { flex-direction: column; }
+    .input-row > * { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div class="container">
+  <header>
+    <p class="eyebrow">An Interactive Learning Journey</p>
+    <h1>Why Does Music<br><em>Sound Good?</em></h1>
+    <p>Learn music theory from the inside out — follow the roadmap or explore freely.</p>
+  </header>
+
+  <div id="audio-banner" class="audio-banner" onclick="unlockAudio()" role="alert">
+    🔇 Tap here to enable audio (required on iOS / Safari)
+  </div>
+
+  <!-- ROADMAP -->
+  <div class="roadmap" id="roadmap">
+    <div class="roadmap-hdr" onclick="toggleRoadmap()" role="button" tabindex="0" aria-expanded="false" aria-controls="roadmap-body">
+      <div class="roadmap-title"><span>🗺</span>Learning Roadmap</div>
+      <span class="roadmap-toggle" aria-hidden="true">▼</span>
+    </div>
+    <div class="roadmap-body" id="roadmap-body">
+      <p class="roadmap-hint">Follow this path for the best experience, or jump to any topic anytime.</p>
+      <div class="roadmap-track" id="roadmap-track" role="list"></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <nav class="tabs" role="tablist" aria-label="Music theory sections">
+    <button class="tab-btn active" role="tab" aria-selected="true" onclick="switchTab('notes',this)">🎹 Notes & Keys<span class="tab-dot"></span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('intervals',this)">📐 Intervals<span class="tab-dot"></span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('chords',this)">🎸 Chords<span class="tab-dot"></span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('scales',this)">🎼 Scales & Modes<span class="tab-dot"></span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('fifths',this)">⭕ Circle of 5ths<span class="tab-dot"></span></button>
+    <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('song',this)">🤖 AI Music Coach<span class="tab-dot"></span></button>
+  </nav>
+
+  <!-- STEP 1: NOTES -->
+  <div id="section-notes" class="section active" role="tabpanel">
+    <div class="card">
+      <div class="card-label">Step 1 of 6 · The Foundation</div>
+      <h2>The 12 Notes of Western Music</h2>
+      <p>All Western music is built from just 12 pitches, repeating in higher and lower octaves. Click the keys below — or use your keyboard — to hear them. After 12 steps, you land on the same note an octave higher.</p>
+    </div>
+    <div class="card">
+      <div class="piano-wrap">
+        <div class="piano" id="piano" role="group" aria-label="Interactive piano keyboard"></div>
+      </div>
+      <div class="kb-hint">Keyboard: <kbd>A</kbd><kbd>W</kbd><kbd>S</kbd><kbd>E</kbd><kbd>D</kbd><kbd>F</kbd><kbd>T</kbd><kbd>G</kbd><kbd>Y</kbd><kbd>H</kbd><kbd>U</kbd><kbd>J</kbd><kbd>K</kbd></div>
+      <p style="font-size:0.8rem;color:var(--muted);text-align:center;margin-top:8px">Click, tap, or use keyboard shortcuts above</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Why 12?</div>
+      <h2>The Math Behind It</h2>
+      <p>The 12-note system emerges from physics. When a string vibrates, it produces a <strong style="color:var(--text)">fundamental frequency</strong> plus overtones at whole-number multiples. The most resonant relationship is a <strong style="color:var(--text)">2:1 ratio</strong> (an octave) and a <strong style="color:var(--text)">3:2 ratio</strong> (a perfect fifth).</p>
+      <p>Stack 12 perfect fifths and you almost exactly return to where you started. This happy coincidence gave us 12 notes that work together harmonically.</p>
+      <div class="highlight-box">💡 <strong>The takeaway:</strong> Notes that share simple frequency ratios sound <em>consonant</em> (pleasant, stable). Notes with complex ratios sound <em>dissonant</em> (tense, unstable). Music creates emotion by moving between these states.</div>
+    </div>
+    <div class="card">
+      <div class="card-label">Sharps & Flats</div>
+      <h2>The Black Keys</h2>
+      <p>The <strong style="color:var(--text)">white keys</strong> are the "natural" notes: C D E F G A B. The <strong style="color:var(--text)">black keys</strong> are sharps (♯) or flats (♭) — raised or lowered by one <em>semitone</em>. C♯ and D♭ are the same pitch, named differently depending on context.</p>
+    </div>
+    <div class="next-row"><button class="next-btn" onclick="switchTabByIdx(1)">Next: Intervals →</button></div>
+  </div>
+
+  <!-- STEP 2: INTERVALS -->
+  <div id="section-intervals" class="section" role="tabpanel">
+    <div class="card">
+      <div class="card-label">Step 2 of 6 · The Building Blocks of Feeling</div>
+      <h2>What Is an Interval?</h2>
+      <p>An interval is the distance between two notes, measured in <strong style="color:var(--text)">semitones</strong>. Every interval has a distinct emotional character. Click or tap any to hear it played from C.</p>
+    </div>
+    <div class="interval-grid" id="interval-grid" role="list" aria-label="Musical intervals"></div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-label">Key Insight</div>
+      <h2>Consonance vs. Dissonance</h2>
+      <p><strong style="color:var(--text)">Consonant intervals</strong> (unison, 3rd, 5th, octave) feel stable and restful. <strong style="color:var(--text)">Dissonant intervals</strong> (minor 2nd, tritone, major 7th) create tension — your ear wants them to resolve.</p>
+      <div class="highlight-box">🎵 The tritone (6 semitones) was historically called <em>diabolus in musica</em> — "the devil in music." Rock uses it constantly for aggressive, unresolved energy.</div>
+    </div>
+    <div class="next-row"><button class="next-btn" onclick="switchTabByIdx(2)">Next: Chords →</button></div>
+  </div>
+
+  <!-- STEP 3: CHORDS -->
+  <div id="section-chords" class="section" role="tabpanel">
+    <div class="card">
+      <div class="card-label">Step 3 of 6 · Stacking Notes</div>
+      <h2>How Chords Work</h2>
+      <p>A chord is three or more notes played together. The emotional color comes from its <strong style="color:var(--text)">intervals</strong>. A major chord feels bright because of a major 3rd at its core. A minor chord feels darker because that 3rd is compressed by one semitone.</p>
+    </div>
+    <div class="chord-grid" id="chord-grid" role="list"></div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-label">Chord Progressions</div>
+      <h2>Why Some Progressions Are Everywhere</h2>
+      <p>The <strong style="color:var(--text)">I–V–vi–IV</strong> progression is in hundreds of pop songs. In C major: C → G → Am → F. Each chord borrows notes from the previous one, creating smooth voice-leading.</p>
+      <div class="highlight-box">🎸 <strong>The "Axis Progression":</strong> Let It Be, No Woman No Cry, Someone Like You, Don't Stop Believin' — same four chords, completely different songs. Melody, rhythm, and production make all the difference.</div>
+    </div>
+
+    <!-- CHORD EXPLORER -->
+    <div class="explorer-card">
+      <div class="card-label">Chord Explorer</div>
+      <h2>Don't Know a Chord?</h2>
+      <p class="sub">Type any chord name — get an instant explanation: notes, formula, mood, and where you've heard it.</p>
+      <div class="input-row">
+        <input type="text" id="chord-input" class="text-input" placeholder="e.g. Cmaj7, F#m, Bb sus4, G dim..." aria-label="Enter chord name" onkeydown="if(event.key==='Enter')explainChord()">
+        <button class="btn-purple" id="chord-btn" onclick="explainChord()">Explain →</button>
+      </div>
+      <div class="ai-result" id="chord-result" role="region" aria-live="polite"></div>
+    </div>
+
+    <div class="next-row"><button class="next-btn" onclick="switchTabByIdx(3)">Next: Scales & Modes →</button></div>
+  </div>
+
+  <!-- STEP 4: SCALES -->
+  <div id="section-scales" class="section" role="tabpanel">
+    <div class="card">
+      <div class="card-label">Step 4 of 6 · The Palette of a Key</div>
+      <h2>What Is a Scale?</h2>
+      <p>A scale is a set of notes selected from the 12 available. The <strong style="color:var(--text)">major scale</strong> uses 7 of them in a specific pattern of steps. Every key can be the starting point — the pattern stays the same, the pitches shift.</p>
+    </div>
+    <div class="card">
+      <div class="card-label">Major Scale Pattern</div>
+      <h2>Whole–Whole–Half–Whole–Whole–Whole–Half</h2>
+      <p>Try it in C: start on C, take two whole steps (C→D→E), one half step (E→F), three whole steps (F→G→A→B), then one half step back to C. That pattern is what makes a scale "major."</p>
+      <div class="scale-visual" id="major-scale-visual" role="img" aria-label="C major scale"></div>
+    </div>
+    <div class="card">
+      <div class="card-label">Modes</div>
+      <h2>Seven Flavors of the Same Notes</h2>
+      <p>Modes are what you get when you take the same 7 notes but start on a different one. Same pitches, different tonal center — completely different emotional texture.</p>
+    </div>
+    <div id="modes-list"></div>
+    <div class="next-row"><button class="next-btn" onclick="switchTabByIdx(4)">Next: Circle of 5ths →</button></div>
+  </div>
+
+  <!-- STEP 5: CIRCLE OF FIFTHS -->
+  <div id="section-fifths" class="section" role="tabpanel">
+    <div class="card">
+      <div class="card-label">Step 5 of 6 · The Master Map</div>
+      <h2>The Circle of Fifths</h2>
+      <p>Every key is arranged so that <strong style="color:var(--text)">neighboring keys share the most notes</strong>. Moving around the circle sounds smooth. Moving across it sounds surprising. Click or tap any key to learn about it.</p>
+    </div>
+    <div class="cof-container">
+      <canvas id="cof-canvas" width="320" height="320" role="img" aria-label="Circle of Fifths — click a key to learn about it" tabindex="0"></canvas>
+      <div class="cof-info" id="cof-info" role="status" aria-live="polite">Click any key to learn about it</div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-label">Using It</div>
+      <h2>Why It Matters for Songs</h2>
+      <p>Most chord progressions stay close to one region of the circle. <strong style="color:var(--text)">Modal interchange</strong> — borrowing a chord from the parallel minor — creates that bittersweet feeling.</p>
+      <div class="highlight-box">🎵 "Creep" by Radiohead uses a ♭III borrowed from minor — the unexpected chord creates that raw, vulnerable ache. "Yesterday" by Beatles uses ♭VII for a similar effect.</div>
+    </div>
+    <div class="next-row"><button class="next-btn" onclick="switchTabByIdx(5)">Next: AI Music Coach →</button></div>
+  </div>
+
+  <!-- STEP 6: AI MUSIC COACH -->
+  <div id="section-song" class="section" role="tabpanel">
+    <div class="card">
+      <div class="card-label">Step 6 of 6 · AI Music Coach</div>
+      <h2>Understand <em>Why</em> Your Favorite Song Hits</h2>
+      <p>This isn't just "what key is it in." Get deep analysis: the emotion behind the chord choices, what would change if you swapped a chord, and how you could write something similar.</p>
+    </div>
+<<<<<<< HEAD
+=======
+    <!-- API KEY SLOT -->
+    <div class="apikey-card" id="apikey-card">
+      <div class="apikey-top">
+        <span class="apikey-icon">🔑</span>
+        <div>
+          <div class="apikey-title">Connect Your AI</div>
+          <div class="apikey-sub">Paste your Claude API key to enable song analysis. Stored locally in your browser only.</div>
+        </div>
+      </div>
+      <div class="apikey-row">
+        <input type="password" id="apikey-input" class="text-input" placeholder="sk-ant-api03-..." aria-label="Claude API key" autocomplete="off">
+        <button class="btn-purple" onclick="saveApiKey()">Save Key</button>
+      </div>
+      <div id="apikey-status"></div>
+    </div>
+
+>>>>>>> d1d89df82188ecb5637534720e8ae7398ebfdc34
+    <div id="recent-box" class="recent-box" style="display:none">
+      <div class="recent-lbl">Recent searches</div>
+      <div class="recent-chips" id="recent-chips"></div>
+    </div>
+    <div class="search-area">
+      <div class="search-row">
+        <input type="text" id="song-input" class="search-input" placeholder="e.g. Bohemian Rhapsody, Blinding Lights, Numb..." aria-label="Enter a song to analyze" onkeydown="if(event.key==='Enter')analyzeSong()">
+        <button class="search-btn" id="search-btn" onclick="analyzeSong()">Analyze →</button>
+      </div>
+    </div>
+    <div class="song-result" id="song-result" role="region" aria-live="polite">
+      <div class="song-title-row">
+        <div class="song-icon" aria-hidden="true">🎵</div>
+        <div class="song-info">
+          <h3 id="result-title">—</h3>
+          <span class="artist" id="result-artist">—</span>
+        </div>
+      </div>
+      <div class="theory-tags" id="result-tags"></div>
+      <div id="result-body"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>Why Does Music Sound Good? · Interactive Music Theory</p>
+  <p style="margin-top:6px;opacity:0.5">Follow the roadmap above for a structured learning journey</p>
+</footer>
+
+<script>
+// ============ AUDIO (Safari/iOS fix) ============
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function getCtx() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+
+function unlockAudio() {
+  getCtx().resume().then(() => {
+    document.getElementById('audio-banner').classList.remove('show');
+    showToast('Audio enabled ✓');
+  });
+}
+
+// Show banner on Safari/iOS
+(function detectSafariAudio() {
+  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+  if (isSafari || isIOS) document.getElementById('audio-banner').classList.add('show');
+})();
+
+function playNote(freq, dur = 0.8) {
+  try {
+    const ctx = getCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + dur);
+  } catch(e) {}
+}
+
+const NOTE_FREQS = {
+  'C4':261.63,'C#4':277.18,'D4':293.66,'D#4':311.13,'E4':329.63,
+  'F4':349.23,'F#4':369.99,'G4':392.00,'G#4':415.30,'A4':440.00,
+  'A#4':466.16,'B4':493.88,'C5':523.25
+};
+
+// ============ PIANO ============
+const pianoKeys = [
+  {note:'C4',type:'white',label:'C',kb:'A'},{note:'C#4',type:'black',label:'C#',kb:'W'},
+  {note:'D4',type:'white',label:'D',kb:'S'},{note:'D#4',type:'black',label:'D#',kb:'E'},
+  {note:'E4',type:'white',label:'E',kb:'D'},{note:'F4',type:'white',label:'F',kb:'F'},
+  {note:'F#4',type:'black',label:'F#',kb:'T'},{note:'G4',type:'white',label:'G',kb:'G'},
+  {note:'G#4',type:'black',label:'G#',kb:'Y'},{note:'A4',type:'white',label:'A',kb:'H'},
+  {note:'A#4',type:'black',label:'A#',kb:'U'},{note:'B4',type:'white',label:'B',kb:'J'},
+  {note:'C5',type:'white',label:'C',kb:'K'}
+];
+const kbMap = {};
+pianoKeys.forEach(k => { kbMap[k.kb] = k; });
+
+function buildPiano() {
+  const piano = document.getElementById('piano');
+  pianoKeys.forEach(k => {
+    const el = document.createElement('div');
+    el.className = `key ${k.type}`;
+    el.setAttribute('role','button');
+    el.setAttribute('aria-label', `${k.label} note`);
+    el.setAttribute('tabindex', k.type==='white' ? '0' : '-1');
+    el.dataset.note = k.note;
+    el.innerHTML = `<span aria-hidden="true" style="font-size:9px;pointer-events:none">${k.label}</span>`;
+
+    const press = () => { playNote(NOTE_FREQS[k.note]); el.classList.add('pressed'); setTimeout(()=>el.classList.remove('pressed'),200); };
+    el.addEventListener('mousedown', press);
+    el.addEventListener('touchstart', e => { e.preventDefault(); press(); }, {passive:false});
+    el.addEventListener('keydown', e => { if(e.key===' '||e.key==='Enter'){e.preventDefault();press();} });
+    piano.appendChild(el);
+  });
+}
+
+let keysDown = {};
+document.addEventListener('keydown', e => {
+  if (e.target.tagName==='INPUT') return;
+  const key = e.key.toUpperCase();
+  if (keysDown[key]) return;
+  keysDown[key] = true;
+  const k = kbMap[key];
+  if (k) {
+    playNote(NOTE_FREQS[k.note]);
+    const el = document.querySelector(`[data-note="${k.note}"]`);
+    if (el) { el.classList.add('pressed'); setTimeout(()=>el.classList.remove('pressed'),200); }
+  }
+});
+document.addEventListener('keyup', e => { keysDown[e.key.toUpperCase()] = false; });
+
+// ============ INTERVALS ============
+const intervals = [
+  {n:0,name:'Unison',feel:'Perfect stillness',color:'#e8c547'},
+  {n:1,name:'Minor 2nd',feel:'Maximum tension',color:'#f56a6a'},
+  {n:2,name:'Major 2nd',feel:'Step, mild openness',color:'#f5a06a'},
+  {n:3,name:'Minor 3rd',feel:'Sad, introspective',color:'#7c6af5'},
+  {n:4,name:'Major 3rd',feel:'Bright, happy, stable',color:'#e8c547'},
+  {n:5,name:'Perfect 4th',feel:'Strong, open, ancient',color:'#6ad5f5'},
+  {n:6,name:'Tritone',feel:'Unstable, tense, "evil"',color:'#f56a6a'},
+  {n:7,name:'Perfect 5th',feel:'Power, stability',color:'#6af5a0'},
+  {n:8,name:'Minor 6th',feel:'Longing, bittersweet',color:'#7c6af5'},
+  {n:9,name:'Major 6th',feel:'Warmth, nostalgia',color:'#f5c56a'},
+  {n:10,name:'Minor 7th',feel:'Blues, tension',color:'#f5906a'},
+  {n:11,name:'Major 7th',feel:'Dreamy, unresolved',color:'#a06af5'},
+  {n:12,name:'Octave',feel:'Fullness, same note',color:'#e8c547'},
+];
+
+function buildIntervals() {
+  const grid = document.getElementById('interval-grid');
+  intervals.forEach(i => {
+    const el = document.createElement('div');
+    el.className = 'interval-item';
+    el.setAttribute('role','listitem');
+    el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label', `${i.name}: ${i.feel}. Click to hear.`);
+    el.innerHTML = `<span class="semitones" style="color:${i.color}">${i.n}</span><span class="name">${i.name}</span><span class="feel">${i.feel}</span>`;
+    const play = () => { playNote(NOTE_FREQS['C4'],0.6); setTimeout(()=>playNote(NOTE_FREQS['C4']*Math.pow(2,i.n/12),0.8),120); };
+    el.addEventListener('click', play);
+    el.addEventListener('keydown', e => { if(e.key===' '||e.key==='Enter'){e.preventDefault();play();} });
+    grid.appendChild(el);
+  });
+}
+
+// ============ CHORDS ============
+const chords = [
+  {name:'Major Chord',type:'major',formula:'1-3-5  (0,4,7)',vibe:'Bright, stable, happy. The "default" chord in Western music.',examples:'Nearly every pop chorus, folk, anthems',st:[0,4,7]},
+  {name:'Minor Chord',type:'minor',formula:'1-♭3-5  (0,3,7)',vibe:'Darker, introspective. Just one semitone lower on the 3rd — but it shifts everything.',examples:'Sad ballads, film scores, blues',st:[0,3,7]},
+  {name:'Dominant 7th',type:'dominant',formula:'1-3-5-♭7  (0,4,7,10)',vibe:'Tense and bluesy. That flat 7th creates urgency — it desperately wants to resolve.',examples:'Blues, jazz, rock solos, gospel',st:[0,4,7,10]},
+  {name:'Major 7th',type:'major',formula:'1-3-5-7  (0,4,7,11)',vibe:'Dreamy, sophisticated. The added 7th is almost dissonant but in the most beautiful way.',examples:'Lo-fi, jazz, dream pop, bossa nova',st:[0,4,7,11]},
+  {name:'Minor 7th',type:'minor',formula:'1-♭3-5-♭7  (0,3,7,10)',vibe:'Smooth sadness. Less dramatic than plain minor, more sophisticated and soulful.',examples:'Soul, R&B, jazz, neo-soul',st:[0,3,7,10]},
+  {name:'Suspended (sus4)',type:'dominant',formula:'1-4-5  (0,5,7)',vibe:'Ambiguous and floating. No 3rd — neither major nor minor. Creates anticipation.',examples:'Rock, pop, The Who, Pink Floyd',st:[0,5,7]},
+  {name:'Diminished',type:'diminished',formula:'1-♭3-♭5  (0,3,6)',vibe:'Tense, unstable, dark. Built entirely from minor 3rds. Used for passing, not landing.',examples:'Horror film scores, jazz transitions',st:[0,3,6]},
+  {name:'Power Chord',type:'dominant',formula:'1-5  (0,7)',vibe:'Neutral, massive, raw. No 3rd = no major/minor color. Pure energy.',examples:'Rock, punk, metal',st:[0,7]},
+];
+
+function playChord(semitones) {
+  const base = NOTE_FREQS['C4'];
+  semitones.forEach((s,i) => setTimeout(() => playNote(base*Math.pow(2,s/12),1.2), i*60));
+}
+
+function buildChords() {
+  const grid = document.getElementById('chord-grid');
+  chords.forEach(c => {
+    const el = document.createElement('div');
+    el.className = `chord-card ${c.type}`;
+    el.setAttribute('role','listitem');
+    el.setAttribute('tabindex','0');
+    el.setAttribute('aria-label', `${c.name}. ${c.vibe} Click to hear.`);
+    el.innerHTML = `<div class="chord-name">${c.name}</div><div class="chord-formula">${c.formula}</div><div class="chord-vibe">${c.vibe}</div><div class="chord-examples">${c.examples}</div>`;
+    const play = () => playChord(c.st);
+    el.addEventListener('click', play);
+    el.addEventListener('keydown', e => { if(e.key===' '||e.key==='Enter'){e.preventDefault();play();} });
+    grid.appendChild(el);
+  });
+}
+
+// ============ CHORD EXPLORER (AI-powered) ============
+async function explainChord() {
+  const input = document.getElementById('chord-input').value.trim();
+  if (!input) return;
+  const btn = document.getElementById('chord-btn');
+  btn.disabled = true; btn.textContent = 'Loading...';
+  const res = document.getElementById('chord-result');
+  res.classList.add('show');
+  res.innerHTML = '<p style="color:var(--muted);font-style:italic">Analyzing chord...</p>';
+
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514', max_tokens: 1000,
+        system: `You are a friendly music theory teacher. Explain the given chord in HTML (no markdown, no code blocks). Use <p> for paragraphs, <strong> for key terms. Cover: 1) Notes in the chord 2) Formula/intervals 3) Emotional character 4) Famous songs that use it 5) One creative tip. Keep it concise and engaging.`,
+        messages: [{role:'user', content:`Explain the chord: ${input}`}]
+      })
+    });
+    if (!r.ok) throw new Error('API error');
+    const d = await r.json();
+    const text = d.content.map(b=>b.text||'').join('');
+    res.innerHTML = `<h4>${input}</h4><div class="analysis-body">${text}</div>`;
+  } catch(e) {
+    res.innerHTML = buildChordFallback(input);
+  }
+  btn.disabled = false; btn.textContent = 'Explain →';
+}
+
+function buildChordFallback(input) {
+  const s = input.toLowerCase();
+  let body = '';
+  if (s.includes('maj7')) body = '<p>A <strong>Major 7th chord</strong> adds a major 7th (11 semitones) to a major triad: 1-3-5-7. Dreamy, sophisticated, bittersweet. Found everywhere in jazz, bossa nova, lo-fi. Think Bill Evans, Jobim, or that warm lo-fi feeling.</p>';
+  else if (s.includes('m7') || s.includes('min7')) body = '<p>A <strong>Minor 7th chord</strong> adds a flat 7th to a minor triad: 1-♭3-5-♭7. Smooth and soulful — less heavy than plain minor. The backbone of neo-soul, R&B and jazz. Think Stevie Wonder, D\'Angelo.</p>';
+  else if (s.includes('dim')) body = '<p>A <strong>Diminished chord</strong> stacks two minor 3rds: 1-♭3-♭5. Maximum instability and tension. Used as a passing chord for dramatic effect — horror soundtracks, jazz transitions.</p>';
+  else if (s.includes('sus')) body = '<p>A <strong>Suspended chord</strong> replaces the 3rd with a 2nd (sus2) or 4th (sus4). With no 3rd, it\'s neither major nor minor — floating, full of anticipation. Classic in rock and pop.</p>';
+  else if (s.includes('aug')) body = '<p>An <strong>Augmented chord</strong> raises the 5th by a semitone: 1-3-♯5. Unstable and dreamy — it floats without resolving. Used in jazz and impressionist music for an otherworldly effect.</p>';
+  else if (s.endsWith('m') && !s.includes('maj')) body = '<p>A <strong>Minor chord</strong> lowers the 3rd by a semitone vs major: 1-♭3-5. That small change creates emotional darkness and introspection. The most expressive chord in popular music.</p>';
+  else body = `<p>Couldn't find local info for <strong>${input}</strong>. The AI connection may be unavailable. Try again later, or search for "${input} chord theory" for detailed info.</p>`;
+  return `<div class="fallback-note">⚠️ AI unavailable — showing local reference info.</div><h4>${input}</h4><div class="analysis-body">${body}</div>`;
+}
+
+// ============ SCALES & MODES ============
+function buildMajorScale() {
+  const notes = ['C','D','E','F','G','A','B','C'], steps = ['W','W','H','W','W','W','H'];
+  const c = document.getElementById('major-scale-visual');
+  notes.forEach((n,i) => {
+    const el = document.createElement('div');
+    el.className = `scale-note ${i===0||i===7?'root':'active'}`;
+    el.textContent = n;
+    c.appendChild(el);
+    if (i<7) { const s=document.createElement('div'); s.className='scale-step'; s.textContent=steps[i]; c.appendChild(s); }
+  });
+}
+
+const modes = [
+  {name:'Ionian (Major)',degree:'I',feel:'Bright, happy, resolved',color:'#e8c547',example:'Happy Birthday, Let It Be verse'},
+  {name:'Dorian',degree:'II',feel:'Minor but with hope — jazz, funk, "cool sad"',color:'#7c6af5',example:'Scarborough Fair, Oye Como Va'},
+  {name:'Phrygian',degree:'III',feel:'Dark, Spanish, flamenco, exotic tension',color:'#f56a6a',example:'White Zombie, flamenco music'},
+  {name:'Lydian',degree:'IV',feel:'Dreamy, floaty, otherworldly — film scores',color:'#6af5a0',example:'The Simpsons theme, John Williams cues'},
+  {name:'Mixolydian',degree:'V',feel:'Major but bluesier — rock anthems, folk',color:'#f5c56a',example:'Norwegian Wood, Sweet Home Alabama'},
+  {name:'Aeolian (Natural Minor)',degree:'VI',feel:'Natural sadness, drama, darkness',color:'#a06af5',example:'Stairway to Heaven, most minor-key pop'},
+  {name:'Locrian',degree:'VII',feel:'Maximum instability — almost unusable',color:'#f5906a',example:'Rarely used outside metal/jazz'},
+];
+
+function buildModes() {
+  const c = document.getElementById('modes-list');
+  modes.forEach(m => {
+    const el = document.createElement('div');
+    el.className = 'concept-accordion';
+    el.innerHTML = `
+      <div class="concept-header" onclick="toggleAcc(this)" role="button" tabindex="0" aria-expanded="false">
+        <h3><span style="font-family:'Space Mono',monospace;color:${m.color};margin-right:10px" aria-hidden="true">${m.degree}</span>${m.name}</h3>
+        <span class="arrow" aria-hidden="true">▼</span>
+      </div>
+      <div class="concept-body">
+        <strong style="color:var(--text)">${m.feel}</strong><br><br>
+        <strong>Example songs:</strong> ${m.example}<br><br>
+        Starts on the ${m.degree} degree of the major scale. Same notes, different tonal center = completely different emotional character.
+      </div>`;
+    el.querySelector('.concept-header').addEventListener('keydown', e => { if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleAcc(e.currentTarget);} });
+    c.appendChild(el);
+  });
+}
+function toggleAcc(hdr) { const acc=hdr.closest('.concept-accordion'); const open=acc.classList.toggle('open'); hdr.setAttribute('aria-expanded',open); }
+
+// ============ CIRCLE OF FIFTHS ============
+const cofKeys = ['C','G','D','A','E','B','F#/G♭','C#/D♭','A♭','E♭','B♭','F'];
+const cofInfo = {
+  'C':'C Major — No sharps or flats. The "home base" of Western music. Pure, neutral, versatile.',
+  'G':'G Major — 1 sharp (F#). Warm and guitar-friendly. Hugely common in folk and rock.',
+  'D':'D Major — 2 sharps. Bright and energetic. Natural for guitar; great for power songs.',
+  'A':'A Major — 3 sharps. The most natural guitar key. Barre chords sit perfectly.',
+  'E':'E Major — 4 sharps. Open, resonant on guitar. Blues and rock love E.',
+  'B':'B Major — 5 sharps. Less common, often feels intense and dramatic.',
+  'F#/G♭':'F#/G♭ — 6 sharps or 6 flats (enharmonic). Sounds remote and unusual.',
+  'C#/D♭':'C#/D♭ — 7 flats or 7 sharps. Piano-heavy music often lives here.',
+  'A♭':'A♭ Major — 4 flats. Warm, full, rich. Common in jazz and R&B.',
+  'E♭':'E♭ Major — 3 flats. Brass and saxophone love this key. Jazz standard territory.',
+  'B♭':'B♭ Major — 2 flats. Natural for wind instruments. Gospel and jazz staple.',
+  'F':'F Major — 1 flat (B♭). Relaxed, pastoral feel. Classical and folk use it often.',
+};
+const cofRootFreqs = {'C':261.63,'G':392,'D':293.66,'A':440,'E':329.63,'B':493.88,'F#/G♭':369.99,'C#/D♭':277.18,'A♭':415.30,'E♭':311.13,'B♭':466.16,'F':349.23};
+
+function drawCOF(highlight=null) {
+  const canvas = document.getElementById('cof-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d'), W=320, H=320, cx=160, cy=160;
+  ctx.clearRect(0,0,W,H);
+  cofKeys.forEach((key,i) => {
+    const angle=(i*30-90)*Math.PI/180, outerR=140, innerR=80;
+    const startA=angle-15*Math.PI/180, endA=angle+15*Math.PI/180;
+    ctx.beginPath();
+    ctx.moveTo(cx+innerR*Math.cos(startA),cy+innerR*Math.sin(startA));
+    ctx.arc(cx,cy,outerR,startA,endA);
+    ctx.lineTo(cx+innerR*Math.cos(endA),cy+innerR*Math.sin(endA));
+    ctx.arc(cx,cy,innerR,endA,startA,true);
+    ctx.closePath();
+    ctx.fillStyle = highlight===key ? '#e8c547' : `hsla(${i*30},40%,18%,0.95)`;
+    ctx.fill();
+    ctx.strokeStyle = highlight===key ? '#f5d650' : '#2a2a3e';
+    ctx.lineWidth = 1.5; ctx.stroke();
+    const lr=(outerR+innerR)/2;
+    ctx.fillStyle = highlight===key ? '#0a0a0f' : '#e8e8f0';
+    ctx.font = `bold ${key.includes('/')? '9':'11'}px Space Mono`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(key, cx+lr*Math.cos(angle), cy+lr*Math.sin(angle));
+  });
+  ctx.beginPath(); ctx.arc(cx,cy,72,0,Math.PI*2);
+  ctx.fillStyle='#12121a'; ctx.fill();
+  ctx.strokeStyle='#2a2a3e'; ctx.lineWidth=1; ctx.stroke();
+  ctx.fillStyle='#7070a0'; ctx.font='10px DM Sans'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('Circle of',cx,cy-7); ctx.fillText('Fifths',cx,cy+7);
+}
+
+function getCOFKey(e) {
+  const canvas=document.getElementById('cof-canvas'), rect=canvas.getBoundingClientRect();
+  const cx2=e.clientX||e.pageX, cy2=e.clientY||e.pageY;
+  const mx=(cx2-rect.left)*(320/rect.width), my=(cy2-rect.top)*(320/rect.height);
+  const dx=mx-160, dy=my-160, dist=Math.sqrt(dx*dx+dy*dy);
+  if (dist<80||dist>140) return null;
+  let angle=Math.atan2(dy,dx)*180/Math.PI+90;
+  if (angle<0) angle+=360;
+  return cofKeys[Math.round(angle/30)%12];
+}
+
+function setupCOF() {
+  drawCOF();
+  const canvas = document.getElementById('cof-canvas');
+  function handle(e) {
+    const key = getCOFKey(e);
+    if (!key) return;
+    drawCOF(key);
+    document.getElementById('cof-info').textContent = cofInfo[key]||key;
+    if (cofRootFreqs[key]) playNote(cofRootFreqs[key], 0.8);
+  }
+  canvas.addEventListener('click', handle);
+  canvas.addEventListener('touchend', e => { e.preventDefault(); handle(e.changedTouches[0]); }, {passive:false});
+}
+
+// ============ RECENT SEARCHES ============
+let recentSongs = [];
+try { recentSongs = JSON.parse(localStorage.getItem('recentSongs')||'[]'); } catch(e) {}
+
+function saveRecent(song) {
+  recentSongs = [song, ...recentSongs.filter(s=>s!==song)].slice(0,5);
+  try { localStorage.setItem('recentSongs', JSON.stringify(recentSongs)); } catch(e) {}
+  renderRecent();
+}
+
+function renderRecent() {
+  const box = document.getElementById('recent-box'), chips = document.getElementById('recent-chips');
+  if (!recentSongs.length) { box.style.display='none'; return; }
+  box.style.display='block'; chips.innerHTML='';
+  recentSongs.forEach(s => {
+    const c=document.createElement('button'); c.className='chip'; c.textContent=s;
+    c.addEventListener('click', ()=>{ document.getElementById('song-input').value=s; analyzeSong(); });
+    chips.appendChild(c);
+  });
+}
+
+<<<<<<< HEAD
+=======
+// ============ API KEY MANAGEMENT ============
+const API_KEY_STORAGE = 'musicCoachApiKey';
+
+function getApiKey() {
+  try { return localStorage.getItem(API_KEY_STORAGE) || ''; } catch(e) { return ''; }
+}
+
+function saveApiKey() {
+  const input = document.getElementById('apikey-input').value.trim();
+  const status = document.getElementById('apikey-status');
+  if (!input) { status.innerHTML = '<span class="status-err">Please paste your API key first.</span>'; return; }
+  if (!input.startsWith('sk-ant-')) { status.innerHTML = '<span class="status-err">That doesn\'t look like a Claude API key (should start with sk-ant-…)</span>'; return; }
+  try { localStorage.setItem(API_KEY_STORAGE, input); } catch(e) {}
+  renderApiKeyCard();
+  showToast('API key saved ✓');
+}
+
+function clearApiKey() {
+  try { localStorage.removeItem(API_KEY_STORAGE); } catch(e) {}
+  renderApiKeyCard();
+}
+
+function renderApiKeyCard() {
+  const key = getApiKey();
+  const card = document.getElementById('apikey-card');
+  const status = document.getElementById('apikey-status');
+  if (key) {
+    card.classList.add('connected');
+    const masked = key.slice(0,10) + '••••••••••••••••' + key.slice(-4);
+    status.innerHTML = `<div class="key-set-row"><span class="key-set-info">✓ Key set: ${masked}</span><button class="btn-ghost" onclick="clearApiKey()">Remove</button></div>`;
+    // Hide input row once key is saved
+    document.querySelector('.apikey-row').style.display = 'none';
+  } else {
+    card.classList.remove('connected');
+    document.querySelector('.apikey-row').style.display = 'flex';
+    status.innerHTML = '';
+  }
+}
+
+>>>>>>> d1d89df82188ecb5637534720e8ae7398ebfdc34
+// ============ SONG ANALYSIS ============
+async function analyzeSong() {
+  const input = document.getElementById('song-input').value.trim();
+  if (!input) return;
+
+<<<<<<< HEAD
+=======
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    showToast('Add your API key above first →');
+    document.getElementById('apikey-input').focus();
+    return;
+  }
+
+>>>>>>> d1d89df82188ecb5637534720e8ae7398ebfdc34
+  const btn = document.getElementById('search-btn');
+  btn.disabled=true; btn.textContent='Analyzing...';
+  const box = document.getElementById('song-result');
+  box.classList.add('visible');
+  document.getElementById('result-title').textContent=input;
+  document.getElementById('result-artist').textContent='AI Music Coach Analysis';
+  document.getElementById('result-tags').innerHTML='';
+  document.getElementById('result-body').innerHTML='<div class="analysis-loading">Analyzing music theory<span class="loading-dots"></span></div>';
+  saveRecent(input);
+
+  let parsed=null, usedFallback=false;
+
+  try {
+<<<<<<< HEAD
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({song: input})
+    });
+    if (!res.ok) throw new Error('server error');
+    parsed = await res.json();
+  } catch(err) {
+    usedFallback = true;
+    parsed = {title:input, artist:'', tempo_feel:'', tags:['Error'], sections:[
+      {heading:'⚠️ Something went wrong', body:`Couldn't reach the AI right now. Make sure the server is running and your API key is set in the environment variables.`}
+    ]};
+=======
+    const ar = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 1000,
+        system: `You are an AI music coach and theory analyst. Respond ONLY with valid JSON, no markdown, no code fences. Structure:
+{"title":"...","artist":"...","tempo_feel":"e.g. Slow ballad / Upbeat pop","tags":["Key: X","BPM: ~N","Genre","Mood"],"sections":[{"heading":"🎵 Key & Chord Progression","body":"..."},{"heading":"💡 Why It Creates That Feeling","body":"Deep explanation of emotional impact..."},{"heading":"🔄 What If You Changed a Chord?","body":"How changing one chord would alter the mood..."},{"heading":"✍️ Write Something Similar","body":"Tips to compose in this style..."}]}`,
+        messages: [{role:'user', content:`Analyze: ${input}`}]
+      })
+    });
+
+    if (ar.status === 401) throw new Error('invalid_key');
+    if (!ar.ok) throw new Error('api_error');
+
+    const ad = await ar.json();
+    const raw = ad.content.map(b=>b.text||'').join('');
+    parsed = JSON.parse(raw.replace(/```json|```/g,'').trim());
+  } catch(err) {
+    usedFallback = true;
+    if (err.message === 'invalid_key') {
+      parsed = {title:input, artist:'', tempo_feel:'', tags:['API key invalid'], sections:[
+        {heading:'🔑 Invalid API Key', body:'Your API key was rejected. Double-check you pasted the full key correctly — it should start with sk-ant-. You can remove it above and try again.'}
+      ]};
+    } else {
+      parsed = {title:input, artist:'', tempo_feel:'', tags:['Error'], sections:[
+        {heading:'⚠️ Something went wrong', body:`Couldn't reach the AI right now. Check your connection and try again. Your API key is still saved.`}
+      ]};
+    }
+>>>>>>> d1d89df82188ecb5637534720e8ae7398ebfdc34
+  }
+
+  // Render
+  document.getElementById('result-title').textContent = parsed.title||input;
+  document.getElementById('result-artist').textContent = (parsed.artist||'') + (parsed.tempo_feel?' · '+parsed.tempo_feel:'');
+  const tagsEl=document.getElementById('result-tags');
+  (parsed.tags||[]).forEach((t,i)=>{
+    const tag=document.createElement('span');
+    tag.className=`tag ${i%3===0?'accent':i%3===1?'purple':'green'}`;
+    tag.textContent=t; tagsEl.appendChild(tag);
+  });
+  let html = usedFallback ? '<div class="fallback-note">⚠️ AI unavailable — connect to internet for full analysis.</div>' : '';
+  (parsed.sections||[]).forEach(s=>{ html+=`<h4>${s.heading}</h4><p>${s.body}</p>`; });
+  document.getElementById('result-body').innerHTML=`<div class="analysis-body">${html}</div>`;
+  btn.disabled=false; btn.textContent='Analyze →';
+}
+
+// ============ ROADMAP ============
+const STEPS = [
+  {tab:'notes',icon:'🎹',label:'Notes\n& Keys'},
+  {tab:'intervals',icon:'📐',label:'Intervals'},
+  {tab:'chords',icon:'🎸',label:'Chords'},
+  {tab:'scales',icon:'🎼',label:'Scales\n& Modes'},
+  {tab:'fifths',icon:'⭕',label:'Circle\nof 5ths'},
+  {tab:'song',icon:'🤖',label:'AI Coach'},
+];
+const TAB_ORDER = STEPS.map(s=>s.tab);
+
+let visited = [];
+try { visited = JSON.parse(localStorage.getItem('visited')||'["notes"]'); } catch(e) { visited=['notes']; }
+let currentStep = 0;
+
+function buildRoadmap() {
+  const track = document.getElementById('roadmap-track');
+  track.innerHTML='';
+  STEPS.forEach((step,i) => {
+    const el=document.createElement('div');
+    el.className='roadmap-step';
+    el.setAttribute('role','listitem');
+    const done=visited.includes(step.tab) && i!==currentStep;
+    const cur=i===currentStep;
+    if (done) el.classList.add('done');
+    if (cur) el.classList.add('current');
+    el.innerHTML=`<div class="step-dot">${done?'✓':step.icon}</div><div class="step-label">${step.label}</div>`;
+    el.addEventListener('click',()=>{ const btns=document.querySelectorAll('.tab-btn'); if(btns[i]) switchTab(step.tab,btns[i]); });
+    track.appendChild(el);
+  });
+}
+
+function updateRoadmap(tabName) {
+  if (!visited.includes(tabName)) visited.push(tabName);
+  try { localStorage.setItem('visited',JSON.stringify(visited)); } catch(e) {}
+  currentStep = TAB_ORDER.indexOf(tabName);
+  buildRoadmap();
+}
+
+function toggleRoadmap() {
+  const rm=document.getElementById('roadmap');
+  const open=rm.classList.toggle('open');
+  rm.querySelector('.roadmap-hdr').setAttribute('aria-expanded',open);
+}
+
+// ============ TABS ============
+function switchTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>{ b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+  const sec=document.getElementById(`section-${name}`);
+  if (sec) sec.classList.add('active');
+  if (btn) { btn.classList.add('active','visited'); btn.setAttribute('aria-selected','true'); }
+  updateRoadmap(name);
+  if (name==='fifths') setTimeout(()=>drawCOF(),50);
+}
+
+function switchTabByIdx(idx) {
+  const btns=document.querySelectorAll('.tab-btn');
+  if (TAB_ORDER[idx]&&btns[idx]) switchTab(TAB_ORDER[idx],btns[idx]);
+}
+
+// ============ TOAST ============
+function showToast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg;
+  t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// ============ INIT ============
+<<<<<<< HEAD
+=======
+renderApiKeyCard();
+>>>>>>> d1d89df82188ecb5637534720e8ae7398ebfdc34
+renderRecent();
+buildRoadmap();
+buildPiano();
+buildIntervals();
+buildChords();
+buildMajorScale();
+buildModes();
+setupCOF();
+
+// Mark visited tabs
+visited.forEach(tab => {
+  const idx=TAB_ORDER.indexOf(tab);
+  const btns=document.querySelectorAll('.tab-btn');
+  if (idx>=0&&btns[idx]) btns[idx].classList.add('visited');
+});
+
+document.getElementById('roadmap').querySelector('.roadmap-hdr').addEventListener('keydown',e=>{
+  if(e.key===' '||e.key==='Enter'){e.preventDefault();toggleRoadmap();}
+});
+</script>
+</body>
+</html>
